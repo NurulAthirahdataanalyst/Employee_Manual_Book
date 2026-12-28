@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draft Preview — 2-Part KELULUSAN &amp; Dynamic Subsidiary Header (A4)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .a4-scaler {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    /* Exact current A4 print sheet CSS from useLeaveFormPrint.ts (210mm x 297mm) */
+    .a4-page {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+      padding: 68px 68px 57px 68px; /* 18mm 18mm 15mm 18mm */
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      transform-origin: top left;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      border: 1px solid #e5e7eb;
+    }
+    .a4-page * {
+      box-sizing: border-box;
+    }
+    .leave-kv-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      column-gap: 30px; /* 8mm */
+      row-gap: 13px; /* 3.5mm */
+    }
+    .leave-kv-row {
+      display: grid;
+      grid-template-columns: 113px 15px 1fr; /* 30mm 4mm 1fr */
+      align-items: start;
+      font-size: 10.5pt;
+      line-height: 1.5;
+      color: #111111;
+    }
+    .leave-kv-row-right {
+      display: grid;
+      grid-template-columns: 98px 15px 1fr; /* 26mm 4mm 1fr */
+      align-items: start;
+      font-size: 10.5pt;
+      line-height: 1.5;
+      color: #111111;
+    }
+    .leave-kelulusan-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 68px; /* 18mm */
+      text-align: left;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-4">
+    <!-- Controls -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold text-[var(--foreground)]">Draft Preview: 2-Part KELULUSAN &amp; Dynamic Company Header</h1>
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+            Draft Only — Pending Approval
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Exact current font family (Arial/Helvetica), font sizes, and spacing preserved — only the top company header (dynamic UPPERCASE for subsidiaries) and 2-part KELULUSAN changed.
+        </p>
+      </div>
+
+      <div class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 text-xs font-semibold gap-1">
+        <button id="comp-main" onclick="setCompany('main')" class="px-3 py-1.5 rounded-md transition-colors">Main (RAYHAR GROUP)</button>
+        <button id="comp-wc" onclick="setCompany('worldCurrency')" class="px-3 py-1.5 rounded-md transition-colors">World Currency Sdn Bhd</button>
+        <button id="comp-rr" onclick="setCompany('rayrent')" class="px-3 py-1.5 rounded-md transition-colors">Rayhar Rent</button>
+      </div>
+    </div>
+
+    <!-- A4 Stage -->
+    <div class="max-w-3xl mx-auto w-full">
+      <div class="a4-scaler" id="scaler"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      main: {
+        headerTitle: "RAYHAR GROUP",
+        name: "Siti Nur Faqieha Binti Duis",
+        branch: "HQ",
+        phone: "018-9051817",
+        type: "Annual/Emergency Leave",
+        reason: "Urusan Keluarga Di Kuala Lumpur",
+        status: "Approved",
+        from: "26 Dec 2026",
+        to: "28 Dec 2026",
+        days: "3.0 Days",
+        balance: "11.0 Days",
+        warisNama: "Mahiran Binti Mohd Nor",
+        warisHubungan: "Ibu",
+        warisPhone: "011-27091760",
+        warisAlamat: "No.60 Kampung Fikri 1 Kemaman",
+      },
+      worldCurrency: {
+        headerTitle: "WORLD CURRENCY SDN BHD",
+        name: "Ahmad Faiz Bin Abdullah",
+        branch: "WC - World Currency",
+        phone: "019-9123456",
+        type: "Annual/Emergency Leave",
+        reason: "Urusan Keluarga",
+        status: "Approved",
+        from: "29 Dec 2026",
+        to: "30 Dec 2026",
+        days: "2.0 Days",
+        balance: "9.0 Days",
+        warisNama: "Siti Aminah Binti Yusof",
+        warisHubungan: "Isteri",
+        warisPhone: "013-9876543",
+        warisAlamat: "No. 12, Taman Cukai Utama, 24000 Kemaman, Terengganu",
+      },
+      rayrent: {
+        headerTitle: "RAYHAR RENT",
+        name: "Muhammad Hafiz Bin Ahmad",
+        branch: "RAYRENT - Rayhar Rent",
+        phone: "016-9873364",
+        type: "Annual/Emergency Leave",
+        reason: "Urusan Keluarga",
+        status: "Approved",
+        from: "30 Nov 2026",
+        to: "30 Nov 2026",
+        days: "1.0 Days",
+        balance: "12.0 Days",
+        warisNama: "Hani Binti Ruslam",
+        warisHubungan: "Isteri",
+        warisPhone: "016-8479541",
+        warisAlamat: "No 18 Lorong Bunga Tanjung 35, Bandar Sentosa 24000 Kemaman, Terengganu",
+      },
+    };
+
+    function renderSheet(d) {
+      return `
+        <div class="a4-page">
+          <!-- Header (exact current 24pt / 16pt sizes, dynamic UPPERCASE title) -->
+          <div style="text-align:center; border-bottom: 2px solid #000000; padding-bottom: 19px; margin-bottom: 34px;">
+            <div style="font-size:24pt; line-height:1.2; font-weight:700; letter-spacing:0.03em; color:#000000; text-transform:uppercase;">
+              ${d.headerTitle}
+            </div>
+            <div style="font-size:16pt; line-height:1.3; font-weight:700; letter-spacing:0.02em; text-transform:uppercase; color:#000000; margin-top:8px; white-space:nowrap;">
+              PERMOHONAN CUTI KAKITANGAN
+            </div>
+          </div>
+
+          <!-- MAKLUMAT KAKITANGAN (exact current design) -->
+          <div style="margin-bottom: 38px;">
+            <div style="font-size:12pt; line-height:1.35; font-weight:700; text-transform:uppercase; letter-spacing:0.02em; color:#000000; margin-bottom:17px;">
+              MAKLUMAT KAKITANGAN
+            </div>
+            <div class="leave-kv-grid">
+              <div class="leave-kv-row">
+                <span>Nama Penuh</span><span>:</span><span>${d.name}</span>
+              </div>
+              <div class="leave-kv-row-right">
+                <span>Cawangan</span><span>:</span><span>${d.branch}</span>
+              </div>
+
+              <div class="leave-kv-row">
+                <span>No. Telefon</span><span>:</span><span>${d.phone}</span>
+              </div>
+              <div class="leave-kv-row-right">
+                <span>Jenis Cuti</span><span>:</span><span>${d.type}</span>
+              </div>
+
+              <div class="leave-kv-row">
+                <span>Sebab / Tujuan</span><span>:</span><span>${d.reason}</span>
+              </div>
+              <div class="leave-kv-row-right">
+                <span>Status</span><span>:</span><span>${d.status}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leave Duration Row (exact current design) -->
+          <div style="margin-top: 8px; margin-bottom: 45px; display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align:center; column-gap:16px;">
+            <div>
+              <div style="font-size:10.5pt; color:#111111; margin-bottom:10px;">Dari</div>
+              <div style="font-size:10.5pt; color:#111111;">${d.from}</div>
+            </div>
+            <div>
+              <div style="font-size:10.5pt; color:#111111; margin-bottom:10px;">Hingga</div>
+              <div style="font-size:10.5pt; color:#111111;">${d.to}</div>
+            </div>
+            <div>
+              <div style="font-size:10.5pt; color:#111111; margin-bottom:10px;">Bilangan Hari</div>
+              <div style="font-size:10.5pt; color:#111111;">${d.days}</div>
+            </div>
+            <div>
+              <div style="font-size:10.5pt; color:#111111; margin-bottom:10px;">Baki Layak</div>
+              <div style="font-size:10.5pt; color:#111111;">${d.balance}</div>
+            </div>
+          </div>
+
+          <!-- MAKLUMAT WARIS (KECEMASAN) (exact current design) -->
+          <div style="margin-bottom: 53px;">
+            <div style="font-size:12pt; line-height:1.35; font-weight:700; text-transform:uppercase; letter-spacing:0.02em; color:#000000; margin-bottom:17px;">
+              MAKLUMAT WARIS (KECEMASAN)
+            </div>
+            <div class="leave-kv-grid">
+              <div class="leave-kv-row">
+                <span>Nama</span><span>:</span><span>${d.warisNama}</span>
+              </div>
+              <div class="leave-kv-row-right">
+                <span>Hubungan</span><span>:</span><span>${d.warisHubungan}</span>
+              </div>
+
+              <div class="leave-kv-row">
+                <span>No. Telefon</span><span>:</span><span>${d.warisPhone}</span>
+              </div>
+              <div class="leave-kv-row-right">
+                <span>Alamat</span><span>:</span><span style="word-break:break-word;">${d.warisAlamat}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KELULUSAN: 2-Part Layout (exact current 10pt / 26mm / 9pt sizes) -->
+          <div style="margin-top: 8px;">
+            <div style="font-size:12pt; line-height:1.35; font-weight:700; text-transform:uppercase; letter-spacing:0.02em; color:#000000; margin-bottom:17px;">
+              KELULUSAN
+            </div>
+
+            <div class="leave-kelulusan-2col">
+              <div>
+                <div style="font-size:10pt; font-weight:400; color:#111111; line-height:1.35; min-height:34px;">
+                  Disemak oleh,
+                </div>
+                <div style="height:98px;"></div> <!-- 26mm -->
+                <div style="border-bottom: 1.2px solid #000000; margin-bottom: 9px;"></div>
+                <div style="font-size:10pt; font-weight:400; color:#111111; line-height:1.35; min-height:24px;">
+                  Bahagian Sumber Manusia
+                </div>
+                <div style="font-size:9pt; font-weight:400; color:#444444; line-height:1.4; margin-top:8px;">
+                  Tarikh:
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:10pt; font-weight:400; color:#111111; line-height:1.35; min-height:34px;">
+                  Dicadangkan/Diluluskan Oleh :
+                </div>
+                <div style="height:98px;"></div> <!-- 26mm -->
+                <div style="border-bottom: 1.2px solid #000000; margin-bottom: 9px;"></div>
+                <div style="font-size:10pt; font-weight:400; color:#111111; line-height:1.35; min-height:24px;">
+                  Pengarah Urusan/Pengarah
+                </div>
+                <div style="font-size:9pt; font-weight:400; color:#444444; line-height:1.4; margin-top:8px;">
+                  Tarikh:
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer (exact current 8.5pt italic design) -->
+          <div style="margin-top: auto; padding-top: 38px; width:100%;">
+            <div style="border-top: 1px solid #d1d5db; padding-top: 15px; text-align:center;">
+              <p style="font-size:8.5pt; line-height:1.4; font-weight:400; font-style:italic; color:#222222; margin:0;">
+                Borang ini sah digunakan sebagai bukti rasmi cuti kakitangan setelah mendapat kelulusan pihak pengurusan.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function scaleSheet() {
+      const wrap = document.getElementById("scaler");
+      const page = wrap.querySelector(".a4-page");
+      if (!page) return;
+      const scale = Math.min(1, wrap.clientWidth / 794);
+      page.style.transform = `scale(${scale})`;
+      wrap.style.height = `${Math.ceil(page.offsetHeight * scale) + 12}px`;
+    }
+
+    function setCompany(key) {
+      ["main", "worldCurrency", "rayrent"].forEach((k) => {
+        const id = k === "main" ? "comp-main" : k === "worldCurrency" ? "comp-wc" : "comp-rr";
+        const btn = document.getElementById(id);
+        if (k === key) {
+          btn.style.backgroundColor = "var(--primary)";
+          btn.style.color = "var(--primary-foreground)";
+        } else {
+          btn.style.backgroundColor = "transparent";
+          btn.style.color = "var(--muted-foreground)";
+        }
+      });
+      document.getElementById("scaler").innerHTML = renderSheet(SAMPLES[key]);
+      requestAnimationFrame(scaleSheet);
+    }
+
+    window.addEventListener("resize", scaleSheet);
+    setCompany("worldCurrency");
+  </script>
+</body>
+</html>
