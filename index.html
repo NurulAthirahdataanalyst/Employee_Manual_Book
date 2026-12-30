@@ -64,12 +64,13 @@
     /* Curved Prev / Next Flipbook Arrows */
     .nav-arrow {
       position: fixed; top: 50%; transform: translateY(-50%); z-index: 80;
-      width: 46px; height: 46px; border-radius: 50%;
+      width: 46px; height: 46px; border-radius: 50%; padding: 0; line-height: 0;
       border: 1px solid rgba(123,0,153,0.22); background: rgba(255,255,255,0.95);
-      color: var(--primary); font-size: 22px; font-weight: 800; cursor: pointer;
+      color: var(--primary); cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 8px 24px rgba(59,0,77,0.16); transition: all 0.16s;
     }
+    .nav-arrow svg { width: 20px; height: 20px; display: block; }
     .nav-arrow:hover:not(:disabled) { background: var(--primary); color: #fff; transform: translateY(-50%) scale(1.06); }
     .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
     .nav-prev { left: 16px; }
@@ -300,8 +301,8 @@
     <button class="tb-btn" onclick="toggleFullscreen()">⛶</button>
   </div>
 
-  <button class="nav-arrow nav-prev" id="prevBtn" onclick="prevPage()">‹</button>
-  <button class="nav-arrow nav-next" id="nextBtn" onclick="nextPage()">›</button>
+  <button class="nav-arrow nav-prev" id="prevBtn" onclick="prevPage()" aria-label="Previous Page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <button class="nav-arrow nav-next" id="nextBtn" onclick="nextPage()" aria-label="Next Page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
 
   <main class="book-stage" id="bookStage">
     <!-- PAGE 1: FULL-BLEED EDITORIAL COVER (Matching Rayhar_Employee_User_Guide.html) -->
